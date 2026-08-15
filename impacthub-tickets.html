@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImpactHub — Build Tickets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0F14;
+    --bg-2:#10161D;
+    --paper:#F5F1E6;
+    --paper-line:#E4DCC8;
+    --ink:#1C1A15;
+    --ink-soft:#5B5648;
+    --line:#22303B;
+    --p0:#7C8B9E;
+    --p1:#5B6EF5;
+    --p2:#16B8A6;
+    --p3:#F2A93B;
+    --p4:#F0577A;
+    --p5:#9B6BF2;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(91,110,245,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 10%, rgba(22,184,166,0.08), transparent 55%),
+      var(--bg);
+    color:var(--paper);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:64px 28px 120px;}
+
+  /* ---------- Hero ---------- */
+  .hero{display:flex;flex-direction:column;gap:18px;padding-bottom:52px;border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.14em;
+    color:#8FA3B0;text-transform:uppercase;display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--p2);box-shadow:0 0 8px var(--p2);}
+  h1{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:clamp(34px,5vw,54px);line-height:1.05;margin:0;color:#F7F4EA;
+    letter-spacing:-0.01em;
+  }
+  h1 span{color:var(--p3);}
+  .hero p.sub{max-width:640px;color:#9AAAB6;font-size:16px;line-height:1.6;margin:0;}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:8px;}
+  .legend-item{display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8FA3B0;}
+  .legend-swatch{width:10px;height:10px;border-radius:2px;}
+
+  /* ---------- Phase section ---------- */
+  .phase{margin-top:64px;}
+  .phase-head{display:flex;align-items:baseline;gap:16px;margin-bottom:6px;}
+  .phase-num{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;
+    color:var(--accent);border:1px solid var(--accent);border-radius:20px;
+    padding:4px 12px;white-space:nowrap;
+  }
+  .phase-title{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#F0EEE4;margin:0;}
+  .phase-meta{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#7C8B9E;margin:6px 0 26px;padding-left:1px;}
+  .phase-goal{color:#9AAAB6;font-size:14.5px;margin:2px 0 26px;max-width:720px;line-height:1.55;}
+
+  .ticket-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px;
+  }
+
+  /* ---------- Ticket ---------- */
+  .ticket{
+    position:relative;background:var(--paper);color:var(--ink);
+    border-radius:10px;padding:22px 22px 20px;
+    box-shadow:0 1px 0 rgba(0,0,0,.4), 0 14px 30px -18px rgba(0,0,0,.7);
+    border-top:5px solid var(--accent);
+  }
+  .ticket::before,.ticket::after{
+    content:"";position:absolute;top:50%;transform:translateY(-50%);
+    width:20px;height:20px;background:var(--bg);border-radius:50%;
+  }
+  .ticket::before{left:-11px;}
+  .ticket::after{right:-11px;}
+  .ticket-perf{
+    position:absolute;left:0;right:0;top:0;height:0;
+    border-top:2px dashed transparent;
+  }
+  .ticket-id{
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11.5px;
+    letter-spacing:.06em;color:var(--accent);text-transform:uppercase;
+  }
+  .ticket-title{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:17px;
+    margin:6px 0 10px;color:var(--ink);line-height:1.3;
+  }
+  .ticket-desc{font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:0 0 14px;}
+  .ticket-divider{border:none;border-top:1px dashed var(--paper-line);margin:14px 0;}
+  .ac-label{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;display:block;
+  }
+  .ac-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+  .ac-list li{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--ink);}
+  .ac-list li .box{
+    flex:0 0 14px;width:14px;height:14px;margin-top:2px;border-radius:3px;
+    border:1.5px solid var(--accent);
+  }
+
+  footer{margin-top:80px;padding-top:28px;border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5F707C;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow"><span class="dot"></span> IMPACTHUB · ENGINEERING BACKLOG</div>
+    <h1>Build tickets, <span>phase by phase.</span></h1>
+    <p class="sub">Every task from the roadmap, broken into tickets with a clear description and acceptance criteria — the same shape you'd track in a real sprint board.</p>
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--p0)"></span>Phase 0 — Setup</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--p1)"></span>Phase 1 — Tenant foundation</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--p2)"></span>Phase 2 — Core features</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--p3)"></span>Phase 3 — Impact tracking</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--p4)"></span>Phase 4 — Frontend</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:var(--p5)"></span>Phase 5 — Ship</div>
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 0 ===================== -->
+  <div class="phase" style="--accent:var(--p0)">
+    <div class="phase-head">
+      <span class="phase-num">PHASE 0</span>
+      <h2 class="phase-title">Environment setup</h2>
+    </div>
+    <div class="phase-meta">~½ day</div>
+    <p class="phase-goal">A running Django project and a running React project, talking to nothing yet.</p>
+    <div class="ticket-grid">
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-001</span>
+        <h3 class="ticket-title">Provision PostgreSQL</h3>
+        <p class="ticket-desc">Get a local Postgres instance running for development, either natively or via Docker, so the Django app has a database to connect to.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Postgres container or local install is running on port 5432</li>
+          <li><span class="box"></span>Can connect via <code>psql</code> or a GUI client with the dev credentials</li>
+          <li><span class="box"></span>Credentials are not hardcoded — noted for the .env file in IMP-004</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-002</span>
+        <h3 class="ticket-title">Bootstrap Django backend</h3>
+        <p class="ticket-desc">Create the virtualenv, install Django/DRF/JWT/psycopg2/cors-headers, and start the <code>config</code> project inside <code>backend/</code>.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span><code>python manage.py runserver</code> serves the default Django page</li>
+          <li><span class="box"></span>All required packages are installed and pinned in <code>requirements.txt</code></li>
+          <li><span class="box"></span>venv is excluded via .gitignore</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-003</span>
+        <h3 class="ticket-title">Bootstrap React frontend</h3>
+        <p class="ticket-desc">Scaffold Vite + React + TypeScript, add TanStack Query, axios, react-router-dom, and Tailwind v4 via the Vite plugin.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span><code>npm run dev</code> serves the default Vite page with Tailwind classes working</li>
+          <li><span class="box"></span>Router, query client, and axios instance are set up (even if unused yet)</li>
+          <li><span class="box"></span>node_modules and dist excluded via .gitignore</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-004</span>
+        <h3 class="ticket-title">Configure environment variables</h3>
+        <p class="ticket-desc">Create <code>backend/.env</code> with <code>DATABASE_URL</code>, <code>SECRET_KEY</code>, <code>DEBUG</code>, and wire up <code>python-dotenv</code> in settings.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>No secrets committed to git — .env is gitignored, .env.example is committed</li>
+          <li><span class="box"></span>Django settings read DB config from the environment, not hardcoded values</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 1 ===================== -->
+  <div class="phase" style="--accent:var(--p1)">
+    <div class="phase-head">
+      <span class="phase-num">PHASE 1</span>
+      <h2 class="phase-title">Tenant foundation</h2>
+    </div>
+    <div class="phase-meta">~2–3 days</div>
+    <p class="phase-goal">The multitenancy backbone. Nothing else in the app works until this is solid.</p>
+    <div class="ticket-grid">
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-101</span>
+        <h3 class="ticket-title">Tenant model</h3>
+        <p class="ticket-desc">Create the <code>tenants</code> app and the <code>Tenant</code> model: UUID id, name, unique slug (auto-slugified), is_active, created_at.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Creating a Tenant without a slug auto-generates one from the name</li>
+          <li><span class="box"></span>Duplicate slugs are rejected at the DB level</li>
+          <li><span class="box"></span>Migration applies cleanly on a fresh database</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-102</span>
+        <h3 class="ticket-title">TenantMiddleware</h3>
+        <p class="ticket-desc">Resolve <code>request.tenant</code> on every request from an <code>X-Tenant-Slug</code> header or subdomain, before any view runs. Exempt signup/admin/health-check paths.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Request with a valid slug attaches the correct Tenant object</li>
+          <li><span class="box"></span>Unknown slug returns 404 before reaching the view</li>
+          <li><span class="box"></span>Missing slug on a non-exempt path returns 400 with a clear message</li>
+          <li><span class="box"></span>Exempt paths (signup, admin, health) work with no tenant header</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-103</span>
+        <h3 class="ticket-title">Custom User model</h3>
+        <p class="ticket-desc">Build the <code>accounts</code> app with a User extending AbstractUser, adding a <code>tenant</code> FK and a <code>role</code> field (admin/staff/volunteer). Set AUTH_USER_MODEL before the first migration.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>AUTH_USER_MODEL points to accounts.User before any migrations run</li>
+          <li><span class="box"></span>Every user is linked to exactly one tenant</li>
+          <li><span class="box"></span>role choices are enforced at the model level</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-104</span>
+        <h3 class="ticket-title">Signup endpoint</h3>
+        <p class="ticket-desc"><code>POST /api/auth/signup</code> creates a new Tenant and its first admin User in a single atomic transaction.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Successful signup returns the tenant slug and a way to authenticate</li>
+          <li><span class="box"></span>If user creation fails, the tenant is not left orphaned (wrapped in a transaction)</li>
+          <li><span class="box"></span>Duplicate org name/slug returns a friendly validation error</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-105</span>
+        <h3 class="ticket-title">JWT authentication</h3>
+        <p class="ticket-desc">Wire up djangorestframework-simplejwt for login and token refresh endpoints.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Valid credentials return access + refresh tokens</li>
+          <li><span class="box"></span>Invalid credentials return 401 with no user enumeration hints</li>
+          <li><span class="box"></span>Expired access token can be refreshed without re-login</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-106</span>
+        <h3 class="ticket-title">IsTenantMember permission</h3>
+        <p class="ticket-desc">DRF permission class rejecting any request where <code>request.user.tenant != request.tenant</code> — the single enforcement point preventing cross-tenant leaks.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>A valid JWT from org A is rejected when sent with org B's X-Tenant-Slug</li>
+          <li><span class="box"></span>Permission is applied by default across all tenant-scoped viewsets</li>
+          <li><span class="box"></span>Covered by an automated test for the cross-tenant rejection case</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 2 ===================== -->
+  <div class="phase" style="--accent:var(--p2)">
+    <div class="phase-head">
+      <span class="phase-num">PHASE 2</span>
+      <h2 class="phase-title">Core tenant features</h2>
+    </div>
+    <div class="phase-meta">~4–5 days</div>
+    <p class="phase-goal">Volunteers and events, fully tenant-scoped end to end.</p>
+    <div class="ticket-grid">
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-201</span>
+        <h3 class="ticket-title">Volunteers app: invite &amp; roles</h3>
+        <p class="ticket-desc">Invite-by-email flow, list/detail views, and role changes restricted to admins.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Admin can invite a volunteer by email within their own tenant</li>
+          <li><span class="box"></span>Only admins can change a member's role</li>
+          <li><span class="box"></span>Volunteer list only ever returns members of the requester's tenant</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-202</span>
+        <h3 class="ticket-title">Events app: Event &amp; RSVP models</h3>
+        <p class="ticket-desc">Event model (title, description, date, location, tenant FK) and RSVP model (event, user, status).</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>A user can RSVP to an event only within their own tenant</li>
+          <li><span class="box"></span>Duplicate RSVPs from the same user/event are prevented</li>
+          <li><span class="box"></span>Migrations apply cleanly alongside Phase 1 models</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-203</span>
+        <h3 class="ticket-title">Tenant-scoped querysets</h3>
+        <p class="ticket-desc">Every manager/queryset in volunteers and events filters by <code>request.tenant</code> — never trusts a client-supplied tenant ID in the request body.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Passing a foreign tenant_id in a request body is ignored or rejected, not honored</li>
+          <li><span class="box"></span>No endpoint returns rows from a tenant other than the requester's</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-204</span>
+        <h3 class="ticket-title">DRF viewsets &amp; routers</h3>
+        <p class="ticket-desc">Build ViewSets and routers for volunteers and events, with IsTenantMember applied everywhere.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Full CRUD works for events; list/detail/role-update works for volunteers</li>
+          <li><span class="box"></span>Every route requires authentication and tenant membership</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-205</span>
+        <h3 class="ticket-title">Lock down Django admin per tenant</h3>
+        <p class="ticket-desc">Override <code>get_queryset</code> on ModelAdmin classes so each tenant's admin only sees their own data, or restrict admin access to superusers for now.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Logging into /admin as a non-superuser never surfaces another tenant's rows</li>
+          <li><span class="box"></span>Decision (per-tenant admin vs superuser-only) is documented in the README</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 3 ===================== -->
+  <div class="phase" style="--accent:var(--p3)">
+    <div class="phase-head">
+      <span class="phase-num">PHASE 3</span>
+      <h2 class="phase-title">Impact tracking</h2>
+    </div>
+    <div class="phase-meta">~2–3 days</div>
+    <p class="phase-goal">The feature that makes ImpactHub worth using — a dashboard nonprofits actually want.</p>
+    <div class="ticket-grid">
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-301</span>
+        <h3 class="ticket-title">ImpactEntry model</h3>
+        <p class="ticket-desc">tenant, type (donation/hours/other), amount, date, submitted_by, optional note.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Entries are always tenant-scoped and linked to the submitting user</li>
+          <li><span class="box"></span>type is constrained to a fixed set of choices</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-302</span>
+        <h3 class="ticket-title">Logging &amp; aggregation endpoints</h3>
+        <p class="ticket-desc">Endpoint to log entries, plus an aggregation endpoint returning totals by month and by type for the dashboard.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Aggregation totals are correct against a seeded set of test entries</li>
+          <li><span class="box"></span>Aggregation only ever includes the requester's tenant data</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-303</span>
+        <h3 class="ticket-title">Decide donation handling approach</h3>
+        <p class="ticket-desc">Choose simulated donation amounts (fastest) vs. real Stripe test-mode integration (more polish) — decide before Phase 4 so the frontend knows what to build against.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Decision is written down with the reasoning (time vs. polish trade-off)</li>
+          <li><span class="box"></span>If Stripe: test-mode keys are wired and documented in .env.example</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 4 ===================== -->
+  <div class="phase" style="--accent:var(--p4)">
+    <div class="phase-head">
+      <span class="phase-num">PHASE 4</span>
+      <h2 class="phase-title">React frontend</h2>
+    </div>
+    <div class="phase-meta">~5–7 days</div>
+    <p class="phase-goal">A usable UI wired to every backend piece built so far.</p>
+    <div class="ticket-grid">
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-401</span>
+        <h3 class="ticket-title">Routing setup</h3>
+        <p class="ticket-desc">/login, /signup, /dashboard, /volunteers, /events, /impact routes with protected-route handling.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Unauthenticated users are redirected away from protected routes</li>
+          <li><span class="box"></span>Direct URL access to each route works, not just in-app navigation</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-402</span>
+        <h3 class="ticket-title">Auth flow</h3>
+        <p class="ticket-desc">Store the JWT, attach Authorization and X-Tenant-Slug headers via an axios interceptor. Explicitly decide and document the storage trade-off (memory+httpOnly cookie vs localStorage).</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Every authenticated request automatically carries the right headers</li>
+          <li><span class="box"></span>Token storage decision and its security trade-off is documented</li>
+          <li><span class="box"></span>Expired token triggers a silent refresh or a clean redirect to login</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-403</span>
+        <h3 class="ticket-title">Volunteers &amp; events views</h3>
+        <p class="ticket-desc">List/invite for volunteers, list/create/RSVP for events.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Full loop works in the browser: invite a volunteer, create an event, RSVP</li>
+          <li><span class="box"></span>Loading and error states are visibly handled, not blank screens</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-404</span>
+        <h3 class="ticket-title">Impact dashboard</h3>
+        <p class="ticket-desc">Charts for total hours and total donations over time, backed by the aggregation endpoint.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Dashboard numbers match the backend aggregation exactly</li>
+          <li><span class="box"></span>Dashboard renders sensibly with zero data (empty state, not a broken chart)</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-405</span>
+        <h3 class="ticket-title">TanStack Query integration</h3>
+        <p class="ticket-desc">All data fetching goes through TanStack Query for caching and loading/error states.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Navigating away and back to a view doesn't re-trigger an unnecessary loading spinner for cached data</li>
+          <li><span class="box"></span>Mutations (invite, create, RSVP) invalidate the right queries automatically</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== PHASE 5 ===================== -->
+  <div class="phase" style="--accent:var(--p5)">
+    <div class="phase-head">
+      <span class="phase-num">PHASE 5</span>
+      <h2 class="phase-title">Public impact page &amp; deploy</h2>
+    </div>
+    <div class="phase-meta">~2–3 days</div>
+    <p class="phase-goal">Ship it — and make the multitenancy story visible to anyone who looks.</p>
+    <div class="ticket-grid">
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-501</span>
+        <h3 class="ticket-title">Public impact page</h3>
+        <p class="ticket-desc">Read-only route <code>/impact/:tenantSlug</code> showing an org's aggregate impact, no auth required.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Page loads with zero authentication for any active tenant slug</li>
+          <li><span class="box"></span>Inactive or unknown tenant slugs show a clean not-found state, not an error</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-502</span>
+        <h3 class="ticket-title">Dockerize the stack</h3>
+        <p class="ticket-desc">Dockerfiles for backend and frontend, plus a docker-compose.yml including Postgres.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span><code>docker compose up</code> brings up db + backend + frontend from a clean clone</li>
+          <li><span class="box"></span>No secrets are baked into the images</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-503</span>
+        <h3 class="ticket-title">Deploy to hosting</h3>
+        <p class="ticket-desc">Deploy to Render, Railway, or Fly.io with a managed Postgres instance.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>Public URL is reachable and the signup → dashboard loop works end to end</li>
+          <li><span class="box"></span>Environment variables are set via the host's secret manager, not committed</li>
+        </ul>
+      </div>
+
+      <div class="ticket">
+        <span class="ticket-id">IMP-504</span>
+        <h3 class="ticket-title">Write the README</h3>
+        <p class="ticket-desc">Lead with the tenant-isolation architecture, include the diagram, and list the key tech trade-offs made along the way.</p>
+        <hr class="ticket-divider">
+        <span class="ac-label">Acceptance criteria</span>
+        <ul class="ac-list">
+          <li><span class="box"></span>A stranger can understand the multitenancy approach from the README alone</li>
+          <li><span class="box"></span>Setup instructions work from a completely clean clone</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <span>IMPACTHUB · BUILD TICKETS</span>
+    <span>26 tickets · 6 phases</span>
+  </footer>
+
+</div>
+</body>
+</html>
